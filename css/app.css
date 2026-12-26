@@ -21,3 +21,49 @@ h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
 p { margin: 0; line-height: 1.4; }
 .muted { color: var(--muted); }
 .copyright { margin-top: auto; text-align: center; font-size: 13px; }
+
+[hidden] { display: none !important; }
+
+.row { display: flex; gap: 10px; }
+
+.button {
+  flex: 1;
+  min-height: 48px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+main > .button { flex: none; }
+.button.main { background: var(--accent); color: var(--on-accent); }
+.button input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.button:focus-visible, .button:focus-within, canvas:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+
+#view { display: flex; flex-direction: column; gap: 14px; }
+#screen { width: 100%; border-radius: var(--radius); touch-action: pan-y; }
+#darts { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+#darts li {
+  flex: 1;
+  padding: 8px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 24px;
+  font-weight: 800;
+  text-align: center;
+}
+#darts small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+.toggle input { width: 24px; height: 24px; accent-color: var(--good); }
