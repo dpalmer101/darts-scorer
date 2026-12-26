@@ -61,4 +61,5 @@ Next to try: learning the point length from hand corrections (a known length gav
 | 2026-12-26 | Classic image comparison rather than a trained model | No libraries or training data needed, and failures can be explained |
 | 2026-12-26 | Test against a simulated camera matched to a real photo | Repeatable, and works without a board |
 | 2026-12-26 | One dart per change | Only one person throws at a time, and looking for more found false darts |
+| 2026-12-26 | Show the camera's own video, with lines and darts on a layer above | Redrawing each picture in JavaScript made the live view lag on a phone |
 | 2026-12-26 | Pull requests merge when CI passes, with no reviews | One developer; PRs exist to run CI |
