@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Camera trial - Darts Scorer</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="src/ui/trial.js"></script>
+</head>
+<body>
+<main>
+<h1>Camera trial</h1>
+<p>Start with no darts in the board and keep the phone still. Pictures never leave your phone.</p>
+<div class="row">
+<button id="camera" class="button main">Use camera</button>
+<label class="button">Open photo or video<input id="file" type="file" accept="image/*,video/*"></label>
+</div>
+<div class="row">
+<button id="left" class="button">Simulate from left</button>
+<button id="right" class="button">Simulate from right</button>
+</div>
+<p id="status" role="status"></p>
+<section id="view" hidden>
+<div id="simulated" class="row" hidden>
+<button id="throw" class="button main">Throw a dart</button>
+<button id="pull" class="button">Pull darts</button>
+</div>
+<ol id="darts" aria-label="Darts found"></ol>
+<canvas id="screen" aria-label="Live picture. Drag the yellow dots to line up the board"></canvas>
+<label class="toggle">Board lines<input id="lines" type="checkbox" checked></label>
+<label class="toggle">Darts found<input id="found" type="checkbox" checked></label>
+<div class="row">
+<button id="line-up" class="button">Find board again</button>
+<button id="save" class="button">Save picture</button>
+</div>
+</section>
+</main>
+</body>
+</html>

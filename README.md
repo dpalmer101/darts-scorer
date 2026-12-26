@@ -16,10 +16,20 @@ npm start
 
 Then open http://localhost:8180. Browsers allow the camera on `localhost` without a certificate.
 
+## Try the camera without a board
+
+Open http://localhost:8180/trial.html and choose **Simulate from left** or **Simulate from right**, then throw some darts. You can also open a photo or video of a real board. Start a video with no darts in the board.
+
 ## Test it
 
 ```bash
 npm test
+```
+
+To see how accurately simulated darts are scored (40 visits, about a minute):
+
+```bash
+npm run measure
 ```
 
 ## Release
