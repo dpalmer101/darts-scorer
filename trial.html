@@ -27,7 +27,11 @@
 <button id="pull" class="button">Pull darts</button>
 </div>
 <ol id="darts" aria-label="Darts found"></ol>
-<canvas id="screen" aria-label="Live picture. Drag the yellow dots to line up the board"></canvas>
+<div id="picture">
+<div id="live"></div>
+<canvas id="overlay" aria-label="Live picture. Drag the yellow dots to line up the board"></canvas>
+</div>
+<p id="speed" class="muted"></p>
 <label class="toggle">Board lines<input id="lines" type="checkbox" checked></label>
 <label class="toggle">Darts found<input id="found" type="checkbox" checked></label>
 <div class="row">

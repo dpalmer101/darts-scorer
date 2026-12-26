@@ -5,11 +5,11 @@ import { boardToPicture, findBoard } from '../vision/lineup.js';
 import { createWatcher } from '../vision/watcher.js';
 import { cameraSource, fileSource, simulatedSource } from './sources.js';
 
-const PAUSE = 120; // ms between pictures
+const PAUSE = 100; // ms between checks; the live view does not wait for them
 const VISIT = 3;
 
 const $ = (id) => document.getElementById(id);
-const screen = $('screen').getContext('2d');
+const overlay = $('overlay').getContext('2d');
 const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent');
 
 let source, dots, see, darts = [], thrown = [], timer, dragging = -1;
@@ -18,36 +18,36 @@ const pointLengths = [];
 const say = (text) => { $('status').textContent = text; };
 
 function drawPath(points) {
-  screen.beginPath();
-  points.forEach(({ x, y }) => screen.lineTo(x, y));
-  screen.stroke();
+  overlay.beginPath();
+  points.forEach(({ x, y }) => overlay.lineTo(x, y));
+  overlay.stroke();
 }
 
 function drawLines() {
   const map = boardToPicture(dots);
   const spot = ({ x, y }) => apply(map, x, y);
-  screen.strokeStyle = accent;
-  screen.lineWidth = 2;
+  overlay.strokeStyle = accent;
+  overlay.lineWidth = 2;
   const rings = [RADIUS.bull, RADIUS.outerBull, RADIUS.trebleInner, RADIUS.trebleOuter, RADIUS.doubleInner, RADIUS.doubleOuter];
   rings.forEach((radius) => drawPath(Array.from({ length: 73 }, (_, i) => spot(polar(radius, i * 5)))));
   NUMBERS.forEach((_, i) => drawPath([RADIUS.outerBull, RADIUS.doubleOuter].map((radius) => spot(polar(radius, i * 18 + 9)))));
-  screen.fillStyle = accent;
-  dots.forEach(({ x, y }) => { screen.beginPath(); screen.arc(x, y, source.width / 45, 0, 7); screen.fill(); });
+  overlay.fillStyle = accent;
+  dots.forEach(({ x, y }) => { overlay.beginPath(); overlay.arc(x, y, source.width / 45, 0, 7); overlay.fill(); });
 }
 
 function drawDarts() {
   const size = source.width / 28;
-  screen.font = `800 ${size}px system-ui`;
-  screen.lineWidth = 4;
+  overlay.font = `800 ${size}px system-ui`;
+  overlay.lineWidth = 4;
   for (const { picture: { x, y }, hit } of darts) {
-    screen.strokeStyle = '#fff';
-    screen.beginPath();
-    screen.arc(x, y, size / 2.5, 0, 7);
-    screen.stroke();
-    screen.strokeStyle = '#000';
-    screen.fillStyle = '#fff';
-    screen.strokeText(hit.label, x - size, y - size);
-    screen.fillText(hit.label, x - size, y - size);
+    overlay.strokeStyle = '#fff';
+    overlay.beginPath();
+    overlay.arc(x, y, size / 2.5, 0, 7);
+    overlay.stroke();
+    overlay.strokeStyle = '#000';
+    overlay.fillStyle = '#fff';
+    overlay.strokeText(hit.label, x - size, y - size);
+    overlay.fillText(hit.label, x - size, y - size);
   }
 }
 
@@ -76,6 +76,7 @@ function lineUp() {
   darts = [];
   showDarts();
   startWatching(source.read());
+  redraw();
   say(found ? 'Board found. The yellow lines should sit on the wires.' : 'Board not found. Drag the four dots onto the outer double wire at 20, 6, 3 and 11.');
 }
 
@@ -92,14 +93,19 @@ function react(event) {
     say('Something changed, but no dart was recognised.');
   }
   showDarts();
+  redraw();
+}
+
+function redraw() {
+  overlay.clearRect(0, 0, source.width, source.height);
+  if ($('lines').checked) drawLines();
+  if ($('found').checked) drawDarts();
 }
 
 function tick() {
-  const picture = source.read();
-  if (dragging < 0) react(see(picture));
-  screen.putImageData(picture, 0, 0);
-  if ($('lines').checked) drawLines();
-  if ($('found').checked) drawDarts();
+  const started = performance.now();
+  if (dragging < 0) react(see(source.read()));
+  $('speed').textContent = `${source.width} × ${source.height}, checked in ${Math.round(performance.now() - started)} ms`;
   timer = setTimeout(tick, PAUSE);
 }
 
@@ -114,8 +120,9 @@ async function use(open, simulated = false) {
     say(error.name === 'NotAllowedError' ? 'The camera is blocked. Allow it in your browser settings, then try again.' : `That didn’t open: ${error.message}`);
     return;
   }
-  $('screen').width = source.width;
-  $('screen').height = source.height;
+  $('overlay').width = source.width;
+  $('overlay').height = source.height;
+  $('live').replaceChildren(source.element);
   thrown = [];
   $('view').hidden = false;
   $('simulated').hidden = !simulated;
@@ -128,11 +135,12 @@ $('left').onclick = () => use(async () => simulatedSource('left'), true);
 $('right').onclick = () => use(async () => simulatedSource('right'), true);
 $('file').onchange = ({ target }) => { if (target.files[0]) use(() => fileSource(target.files[0])); };
 $('line-up').onclick = lineUp;
+$('lines').onchange = $('found').onchange = redraw;
 $('throw').onclick = () => { if (thrown.length < VISIT) thrown.push(source.throwDart()); };
 $('pull').onclick = () => source.pullDarts();
 $('save').onclick = () => {
   const canvas = new OffscreenCanvas(source.width, source.height);
-  canvas.getContext('2d').putImageData(source.read(), 0, 0);
+  canvas.getContext('2d').drawImage(source.element, 0, 0, source.width, source.height);
   canvas.convertToBlob({ type: 'image/png' }).then((blob) => {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
@@ -143,20 +151,24 @@ $('save').onclick = () => {
 };
 
 const pointerAt = (event) => {
-  const box = $('screen').getBoundingClientRect();
+  const box = $('overlay').getBoundingClientRect();
   return { x: ((event.clientX - box.left) / box.width) * source.width, y: ((event.clientY - box.top) / box.height) * source.height };
 };
-$('screen').onpointerdown = (event) => {
+$('overlay').onpointerdown = (event) => {
   if (!$('lines').checked) return;
   const at = pointerAt(event);
   const gaps = dots.map((dot) => Math.hypot(dot.x - at.x, dot.y - at.y));
   const nearest = gaps.indexOf(Math.min(...gaps));
   if (gaps[nearest] > source.width / 9) return;
   dragging = nearest;
-  $('screen').setPointerCapture(event.pointerId);
+  $('overlay').setPointerCapture(event.pointerId);
 };
-$('screen').onpointermove = (event) => { if (dragging >= 0) dots[dragging] = pointerAt(event); };
-$('screen').onpointerup = $('screen').onpointercancel = () => {
+$('overlay').onpointermove = (event) => {
+  if (dragging < 0) return;
+  dots[dragging] = pointerAt(event);
+  redraw();
+};
+$('overlay').onpointerup = $('overlay').onpointercancel = () => {
   if (dragging < 0) return;
   dragging = -1;
   startWatching(source.read());
