@@ -1,0 +1,12 @@
+{
+  "name": "darts-scorer",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test 'test/**/*.test.js'",
+    "site": "node scripts/site.js"
+  }
+}

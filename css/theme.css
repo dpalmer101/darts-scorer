@@ -1,0 +1,14 @@
+/* The only file to change for a new look. */
+:root {
+  --ground: #12211c;
+  --panel: #1c3029;
+  --line: #2f473e;
+  --text: #f3f1e7;
+  --muted: #a9bab1;
+  --accent: #ffc845;
+  --on-accent: #1a1400;
+  --good: #2f9a62;
+  --off: #48665a;
+  --font: system-ui, -apple-system, sans-serif;
+  --radius: 14px;
+}
